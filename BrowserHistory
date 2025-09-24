@@ -1,0 +1,94 @@
+using System;
+using System.Collections.Generic;
+
+class BrowserHistory
+{
+    static void Main()
+    {
+        Stack<string> backStack = new Stack<string>();
+        Stack<string> forwardStack = new Stack<string>();
+        string currentPage = "Startpagina";
+        bool running = true;
+
+        Console.WriteLine("=== Browser Navigatie Demo ===");
+        Console.WriteLine("Commando's: visit <url>, back, forward, current, peek, count, exit");
+        Console.WriteLine("Je begint op: " + currentPage);
+
+        while (running)
+        {
+            Console.Write("\n> ");
+            string input = Console.ReadLine();
+            string[] parts = input.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0) continue;
+
+            string cmd = parts[0].ToLower();
+
+            switch (cmd)
+            {
+                case "visit":
+                    if (parts.Length > 1)
+                    {
+                        backStack.Push(currentPage);      
+                        currentPage = parts[1];
+                        forwardStack.Clear();             
+                        Console.WriteLine("Bezocht: " + currentPage);
+                    }
+                    else
+                    {
+                        Console.WriteLine("Gebruik: visit <url>");
+                    }
+                    break;
+
+                case "back":
+                    if (backStack.Count > 0)
+                    {
+                        forwardStack.Push(currentPage);
+                        currentPage = backStack.Pop();
+                        Console.WriteLine("Terug naar: " + currentPage);
+                    }
+                    else
+                    {
+                        Console.WriteLine("Geen vorige pagina.");
+                    }
+                    break;
+
+                case "forward":
+                    if (forwardStack.Count > 0)
+                    {
+                        backStack.Push(currentPage);
+                        currentPage = forwardStack.Pop();
+                        Console.WriteLine("Vooruit naar: " + currentPage);
+                    }
+                    else
+                    {
+                        Console.WriteLine("Geen volgende pagina.");
+                    }
+                    break;
+
+                case "current":
+                    Console.WriteLine("Huidige pagina: " + currentPage);
+                    break;
+
+                case "peek":
+                    if (backStack.Count > 0)
+                        Console.WriteLine("Volgende 'terug' pagina: " + backStack.Peek()); 
+                    else
+                        Console.WriteLine("Geen pagina in backStack.");
+                    break;
+
+                case "count":
+                    Console.WriteLine("BackStack: {0} | ForwardStack: {1}",
+                                      backStack.Count, forwardStack.Count);               
+                    break;
+
+                case "exit":
+                    running = false;
+                    break;
+
+                default:
+                    Console.WriteLine("Onbekend commando.");
+                    break;
+            }
+        }
+    }
+}
